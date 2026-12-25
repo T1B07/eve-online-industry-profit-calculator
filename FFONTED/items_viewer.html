@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мои чертежи: анализ списка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#e9edf1;--panel:#fff;--ink:#17202b;--mute:#667385;--line:#d6dce4;--pos:#0c7a68;--neg:#b23a2a;--acc:#3446c9;--acc2:#c47a0a;--sel:#eef0fd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a22;--panel:#1c242f;--ink:#e6ebf1;--mute:#93a0b1;--line:#2d3846;--pos:#4fcfb4;--neg:#f08674;--acc:#8c9bff;--acc2:#e3a94a;--sel:#26304a}}
+:root[data-theme="dark"]{--bg:#141a22;--panel:#1c242f;--ink:#e6ebf1;--mute:#93a0b1;--line:#2d3846;--pos:#4fcfb4;--neg:#f08674;--acc:#8c9bff;--acc2:#e3a94a;--sel:#26304a}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:268px 1fr;gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+aside,.main{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+aside{padding:16px;align-self:start;position:sticky;top:14px}
+@media(max-width:860px){aside{position:static}}
+h1{font-size:18px;margin:0 0 2px;font-weight:700}.sub{color:var(--mute);margin:0 0 16px;font-size:13px}
+.grp{margin:16px 0 0}.grp>b{display:block;font-size:13px;margin-bottom:6px}
+.src{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:7px;padding:7px 9px;margin-bottom:6px;cursor:pointer}
+.src[aria-pressed=true]{background:var(--sel);border-color:var(--acc)}
+.src i{width:10px;height:10px;border-radius:50%;flex:none}.src span{flex:1}.src em{font-style:normal;color:var(--mute)}
+input[type=search],input[type=number],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+label.chk{display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer}
+.note{color:var(--mute);font-size:12px;margin-top:16px;line-height:1.5}
+.main{min-width:0;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.stat{min-width:0}.stat small{display:block;color:var(--mute);font-size:12px}.stat strong{font-size:17px}
+.tabs{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.tabs button{border:0;background:none;padding:6px 14px;cursor:pointer}.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+.tw{overflow:auto;max-height:calc(100vh - 150px);min-height:300px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none;z-index:1}
+th.n,td.n{text-align:right}th[aria-sort]{color:var(--acc)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.it{white-space:normal;min-width:240px;max-width:380px}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--sel)}tbody tr.on{background:var(--sel);box-shadow:inset 3px 0 0 var(--acc)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+.warn{color:var(--acc2);font-weight:600}
+.more{display:block;margin:12px auto;padding:7px 16px;border:1px solid var(--line);background:none;border-radius:7px;cursor:pointer}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+#map{position:relative;height:calc(100vh - 170px);min-height:380px}#map canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:6px;font-size:12px;max-width:260px;display:none}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--panel);border-left:1px solid var(--line);padding:calc(18px + env(safe-area-inset-top,0px)) 18px 18px;overflow:auto;transform:translateX(100%);transition:transform .2s;z-index:5;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.drawer.open{transform:none}@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+.drawer h2{font-size:17px;margin:0 30px 4px 0}.x{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top,0px));border:0;background:none;font-size:22px;cursor:pointer}
+dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:14px 0}dt,dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}dt{color:var(--mute)}dd{text-align:right;font-weight:500}
+.btn{padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:none;cursor:pointer}
+code{background:var(--bg);padding:1px 5px;border-radius:4px}.empty{line-height:1.7}
+</style></head><body>
+<div class="app">
+<aside>
+ <h1>Мои чертежи</h1><p class="sub" id="meta">Данные не загружены</p>
+ <div class="grp"><b>Поиск</b><input type="search" id="q" placeholder="Название чертежа"></div>
+ <div class="grp"><b>Клон</b><select id="fa"><option value="all">Все</option><option value="alpha">Только Alpha</option><option value="omega">Только не Alpha (нужна Omega)</option></select></div>
+ <div class="grp"><b>Прибыль</b><select id="fp"><option value="all">Все позиции</option><option value="now">Плюс сейчас</option><option value="tom">Плюс завтра</option><option value="both">Плюс и сейчас, и завтра</option><option value="loss">Убыточные сейчас</option></select></div>
+ <label class="chk"><input type="checkbox" id="grp" checked> Объединять одинаковые строки</label>
+ <label class="chk"><input type="checkbox" id="acc"> Скрыть неточные оценки</label>
+ <div class="grp"><b>Итоги из файла</b><div id="ft" class="note" style="margin:0"></div></div>
+ <div class="grp"><b>Данные</b><div id="status" class="note" style="margin:0 0 8px">Загружаю…</div><button class="btn" id="refresh">Обновить</button> <button class="btn" id="dirbtn" hidden>Выбрать папку</button> <button class="btn" id="filebtn">Выбрать файл</button><input type="file" id="pick" accept=".json,application/json" hidden></div>
+ <p class="note">Как и в самом анализе, суммы «Прибыль» учитывают только прибыльные позиции; убытки показаны отдельно.</p>
+</aside>
+<div class="main"><div class="top" id="top"></div>
+ <div id="v-table"><div class="tw" id="tw"></div></div>
+ <div id="v-map" hidden><div id="map"><canvas id="cv"></canvas><div class="tip" id="tip"></div></div></div></div></div>
+<div class="drawer" id="dr"></div>
+<script>
+let D=null,G=[],raw="",view="table",sort={k:"tn",d:-1},sel=null,dirH=null;
+const $=s=>document.querySelector(s),nf=new Intl.NumberFormat("ru-RU"),F="items_analysis.json";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function isk(v){const a=Math.abs(v),s=v<0?"−":"";if(a>=1e9)return s+(a/1e9).toFixed(2)+" млрд";if(a>=1e6)return s+(a/1e6).toFixed(a>=1e8?0:1)+" млн";if(a>=1e3)return s+(a/1e3).toFixed(a<1e5?1:0)+" тыс";return s+Math.round(a)}
+const cls=v=>v>0?"pos":v<0?"neg":"";
+function build(){const M=new Map(),gr=$("#grp").checked;
+ D.items.forEach(i=>{const k=gr?[i.id,i.runs,i.material_efficiency,i.time_efficiency,i.is_original,i.is_alpha,i.is_inaccurate,i.profit_now_per_run,i.profit_tomorrow_per_run].join("|"):"l"+i.line;let g=M.get(k);
+  if(!g){g={name:i.name,id:i.id,runs:i.runs,me:i.material_efficiency,te:i.time_efficiency,orig:i.is_original,alpha:i.is_alpha,bad:i.is_inaccurate,pn:i.profit_now_per_run,pt:i.profit_tomorrow_per_run,cnt:0,tn:0,tt:0,lines:[]};M.set(k,g)}
+  g.cnt+=i.quantity;g.tn+=i.profit_now;g.tt+=i.profit_tomorrow;g.lines.push(i.line)});G=[...M.values()]}
+function rows(){const q=$("#q").value.trim().toLowerCase(),fa=$("#fa").value,fp=$("#fp").value,ac=$("#acc").checked;
+ const r=G.filter(g=>(!q||g.name.toLowerCase().includes(q))&&(fa=="all"||(fa=="alpha")==g.alpha)&&(!ac||!g.bad)&&(fp=="all"||(fp=="now"&&g.tn>0)||(fp=="tom"&&g.tt>0)||(fp=="both"&&g.tn>0&&g.tt>0)||(fp=="loss"&&g.tn<0)));
+ const k=sort.k==="type"?"runs":sort.k==="te"?"me":sort.k;r.sort((a,b)=>{const x=a[k],y=b[k];return(typeof x==="string"?x.localeCompare(y):x-y)*sort.d});return r}
+function renderTop(r){const P=k=>r.reduce((a,g)=>a+Math.max(g[k],0),0),L=r.reduce((a,g)=>a+Math.min(g.tn,0),0),N=r.reduce((a,g)=>a+g.tn,0),n=r.reduce((a,g)=>a+g.cnt,0),um=D&&D.unmatched?D.unmatched.length:0;
+ const s=(t,v,c)=>`<div class="stat"><small>${t}</small><strong class="${c||""}">${v}</strong></div>`;
+ $("#top").innerHTML=s("Позиций",nf.format(n))+s("Вариантов",nf.format(r.length))+s("Прибыль сейчас",isk(P("tn")),"pos")+s("Прибыль завтра",isk(P("tt")),"pos")+s("Убытки сейчас",isk(L),"neg")+s("Нетто сейчас",isk(N),cls(N))+(um?s("Не распознано",um,"warn"):"")+
+ `<div class="tabs" role="tablist"><button role="tab" aria-selected="${view=="table"}" data-v="table">Таблица</button><button role="tab" aria-selected="${view=="map"}" data-v="map">За прогон: сейчас vs завтра</button></div>`;
+ $("#top").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()})}
+const COLS=[["name","Чертёж"],["type","Тип"],["te","ME / TE"],["cnt","Копий",1],["pn","За прогон сейчас",1],["pt","За прогон завтра",1],["tn","Всего сейчас",1],["tt","Всего завтра",1]];
+function table(r){if(!D){$("#tw").innerHTML=`<div class="empty"><b>Данные не загружены</b><br><br>Положите <code>${F}</code> рядом с этой страницей и откройте её через локальный сервер:<br><code>python -m http.server</code>, затем <code>http://localhost:8000/items_viewer.html</code>.<br><br>Или нажмите «Выбрать папку» / «Выбрать файл» слева, либо перетащите файл в окно.</div>`;return}
+ if(!r.length){$("#tw").innerHTML='<div class="empty">Ничего не найдено. Снимите часть фильтров.</div>';return}
+ $("#tw").innerHTML=`<table><thead><tr>${COLS.map(([k,t,n])=>`<th class="${n?"n":""}" data-k="${k}" ${sort.k==k?`aria-sort="${sort.d>0?"ascending":"descending"}"`:""}>${t}${sort.k==k?(sort.d>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody>${r.map((g,i)=>`<tr data-i="${i}" class="${sel&&sel===g?"on":""}"><td class="it">${esc(g.name)}${g.alpha?"":' <span class="tag" title="Нужен Omega-клон">Omega</span>'}${g.bad?' <span class="warn">неточно</span>':""}</td><td>${g.orig?"Оригинал":"Копия · "+nf.format(g.runs)+" пр."}</td><td>${g.me} / ${g.te}</td><td class="n">${g.cnt}</td><td class="n ${cls(g.pn)}">${isk(g.pn)}</td><td class="n ${cls(g.pt)}">${isk(g.pt)}</td><td class="n ${cls(g.tn)}">${isk(g.tn)}</td><td class="n ${cls(g.tt)}">${isk(g.tt)}</td></tr>`).join("")}</tbody></table>`;
+ $("#tw").querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sort=sort.k==k?{k,d:-sort.d}:{k,d:k=="name"?1:-1};render()});
+ $("#tw").querySelectorAll("tbody tr").forEach(tr=>tr.onclick=()=>openG(r[tr.dataset.i]))}
+function openG(g){sel=g;const d=$("#dr"),f=(a,b,c)=>`<dt>${a}</dt><dd class="${c||""}">${b}</dd>`,N=v=>nf.format(Math.round(v))+" ISK";
+ d.innerHTML=`<button class="x" aria-label="Закрыть">×</button><h2>${esc(g.name)}</h2><span class="tag">${g.alpha?"Alpha":"Omega"}</span><dl>${f("ID типа",g.id)}${f("Тип",g.orig?"Оригинал":"Копия")}${g.orig?"":f("Прогонов в копии",nf.format(g.runs))}${f("ME / TE",g.me+" / "+g.te)}${f("Копий в этой группе",g.cnt)}${f("Прибыль за прогон сейчас",N(g.pn),cls(g.pn))}${f("Прибыль за прогон завтра",N(g.pt),cls(g.pt))}${f("С одной копии сейчас",N(g.tn/g.cnt),cls(g.tn))}${f("С одной копии завтра",N(g.tt/g.cnt),cls(g.tt))}${f("Всего сейчас",N(g.tn),cls(g.tn))}${f("Всего завтра",N(g.tt),cls(g.tt))}${f("Неточная оценка",g.bad?"да":"нет")}${f("Строки в списке",g.lines.length>12?g.lines.slice(0,12).join(", ")+" … ("+g.lines.length+")":g.lines.join(", "))}</dl><button class="btn" id="cp">Скопировать название</button>`;
+ d.classList.add("open");d.querySelector(".x").onclick=closeD;$("#cp").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(g.name).then(()=>e.target.textContent="Скопировано").catch(()=>{})};
+ $("#tw").querySelectorAll("tbody tr").forEach(t=>t.classList.toggle("on",false))}
+function closeD(){$("#dr").classList.remove("open");sel=null;$("#tw").querySelectorAll("tr.on").forEach(t=>t.classList.remove("on"))}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeD()});
+const sl=v=>Math.sign(v)*Math.log10(1+Math.abs(v)/1e3);let pts=[];
+function map(r){const c=$("#cv"),dpr=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;const g=c.getContext("2d");g.scale(dpr,dpr);
+ const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n),mute=V("--mute"),pos=V("--pos"),a1=V("--acc"),a2=V("--acc2"),ink=V("--ink");
+ const P={l:56,r:16,t:16,b:44},xs=r.map(x=>sl(x.pn)),ys=r.map(x=>sl(x.pt)),xm=Math.max(1,...xs.map(Math.abs))*1.05,ym=Math.max(1,...ys.map(Math.abs))*1.05;
+ const X=v=>P.l+(v+xm)/(2*xm)*(W-P.l-P.r),Y=v=>H-P.b-(v+ym)/(2*ym)*(H-P.t-P.b);
+ g.font="12px Instrument Sans,sans-serif";g.fillStyle=pos;g.globalAlpha=.07;g.fillRect(X(0),P.t,W-P.r-X(0),Y(0)-P.t);g.globalAlpha=1;
+ g.strokeStyle=mute;g.beginPath();g.moveTo(X(0),P.t);g.lineTo(X(0),H-P.b);g.moveTo(P.l,Y(0));g.lineTo(W-P.r,Y(0));g.stroke();
+ g.fillStyle=mute;g.textAlign="center";g.fillText("Прибыль за прогон сейчас →",(W+P.l)/2,H-10);g.save();g.translate(14,(H-P.b)/2);g.rotate(-Math.PI/2);g.fillText("Прибыль за прогон завтра →",0,0);g.restore();
+ [-1e6,-1e5,-1e4,-1e3,0,1e3,1e4,1e5,1e6].forEach(v=>{if(Math.abs(sl(v))>xm)return;g.textAlign="center";g.fillText(v?isk(v):"0",X(sl(v)),H-P.b+16);if(Math.abs(sl(v))<=ym){g.textAlign="right";g.fillText(v?isk(v):"0",P.l-6,Y(sl(v))+4)}});
+ g.fillStyle=pos;g.textAlign="right";g.fillText("плюс и сейчас, и завтра",W-P.r-6,P.t+14);
+ pts=r.map((x,i)=>({x:X(xs[i]),y:Y(ys[i]),r:x,R:Math.min(3+Math.sqrt(x.cnt)*1.1,10)}));
+ pts.forEach(p=>{g.beginPath();g.arc(p.x,p.y,p.R,0,7);g.globalAlpha=.6;g.fillStyle=p.r.alpha?a1:a2;g.fill();g.globalAlpha=1;if(sel===p.r){g.lineWidth=2;g.strokeStyle=ink;g.stroke()}});
+ g.textAlign="left";g.fillStyle=a1;g.fillText("● Alpha",P.l+8,P.t+14);g.fillStyle=a2;g.fillText("● только Omega",P.l+68,P.t+14);g.fillStyle=mute;g.fillText("размер точки — число копий",P.l+176,P.t+14)}
+function near(e){const b=$("#cv").getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,bd=144;pts.forEach(p=>{const d=(p.x-mx)**2+(p.y-my)**2;if(d<bd){bd=d;best=p}});return best}
+$("#cv").onmousemove=e=>{const p=near(e),t=$("#tip");if(!p){t.style.display="none";return}t.style.display="block";t.style.left=Math.min(p.x+12,$("#map").clientWidth-270)+"px";t.style.top=p.y+12+"px";t.innerHTML=`<b>${esc(p.r.name)}</b><br>${p.r.runs} пр. × ${p.r.cnt} · сейчас ${isk(p.r.pn)} · завтра ${isk(p.r.pt)}`};
+$("#cv").onmouseleave=()=>$("#tip").style.display="none";
+$("#cv").onclick=e=>{const p=near(e);if(p){openG(p.r);render()}};
+function foot(){const t=D&&D.totals;$("#ft").innerHTML=t?`Alpha: сейчас ${isk(t.alpha_profit_now)}, завтра ${isk(t.alpha_profit_tomorrow)}<br>Все: сейчас ${isk(t.all_profit_now)}, завтра ${isk(t.all_profit_tomorrow)}<br>Строк: ${t.items_count}, Alpha: ${t.alpha_count}, неточных: ${t.inaccurate_count}`:"—";$("#meta").textContent=D?nf.format(D.items.length)+" строк в списке":"Данные не загружены"}
+function render(){const r=rows();renderTop(r);$("#v-table").hidden=view!="table";$("#v-map").hidden=view!="map";view=="table"?table(r):map(r)}
+["q","fa","fp","acc"].forEach(i=>$("#"+i).addEventListener("input",render));$("#grp").onchange=()=>{closeD();if(D)build();render()};
+addEventListener("resize",()=>view=="map"&&render());
+const hm=()=>new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}),status=s=>$("#status").textContent=s;
+function put(text){if(text===raw)return 0;const j=JSON.parse(text);if(!j||!Array.isArray(j.items))throw 0;raw=text;D=j;closeD();build();foot();render();return 1}
+async function fromFetch(){try{const r=await fetch(F+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return 0;put(await r.text());return 1}catch(e){return 0}}
+async function fromDir(g){try{let p=await dirH.queryPermission({mode:"read"});if(p!=="granted"&&g)p=await dirH.requestPermission({mode:"read"});if(p!=="granted")return 0;put(await(await(await dirH.getFileHandle(F)).getFile()).text());return 1}catch(e){return 0}}
+async function load(g){let ok=0,src="";if(dirH&&(ok=await fromDir(g)))src="папка «"+dirH.name+"»";if(!ok&&(ok=await fromFetch()))src="рядом со страницей";
+ status(ok?`Обновлено в ${hm()} · ${src}`:D?"Файл рядом не найден, показаны ранее загруженные данные.":"Файл items_analysis.json рядом со страницей не найден.");if(!D)render()}
+async function pickFile(fl){if(!fl)return;try{put(await fl.text());status(`Загружено вручную в ${hm()}: ${fl.name}. Для автообновления используйте папку или локальный сервер.`)}catch(e){status("Это не похоже на items_analysis.json: нет списка items.")}}
+const idb=(m,v)=>new Promise((res,rej)=>{const o=indexedDB.open("iv",1);o.onupgradeneeded=()=>o.result.createObjectStore("s");o.onerror=()=>rej();o.onsuccess=()=>{const s=o.result.transaction("s",m=="get"?"readonly":"readwrite").objectStore("s"),q=m=="get"?s.get("dir"):s.put(v,"dir");q.onsuccess=()=>res(q.result);q.onerror=()=>rej()}});
+$("#refresh").onclick=()=>load(true);$("#filebtn").onclick=()=>$("#pick").click();$("#pick").onchange=e=>pickFile(e.target.files[0]);
+if(window.showDirectoryPicker){$("#dirbtn").hidden=false;$("#dirbtn").onclick=async()=>{try{dirH=await showDirectoryPicker({mode:"read"});try{await idb("put",dirH)}catch(e){}await load(true)}catch(e){}}}
+addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>{e.preventDefault();pickFile(e.dataTransfer.files[0])});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load(false)});
+render();(async()=>{try{dirH=await idb("get")||null}catch(e){}await load(false)})();
+</script></body></html>

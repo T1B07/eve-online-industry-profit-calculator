@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Контракты: обзор данных</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#e9edf1;--panel:#fff;--ink:#17202b;--mute:#667385;--line:#d6dce4;--pos:#0c7a68;--neg:#b23a2a;--acc:#3446c9;--acc2:#c47a0a;--sel:#eef0fd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a22;--panel:#1c242f;--ink:#e6ebf1;--mute:#93a0b1;--line:#2d3846;--pos:#4fcfb4;--neg:#f08674;--acc:#8c9bff;--acc2:#e3a94a;--sel:#26304a}}
+:root[data-theme="dark"]{--bg:#141a22;--panel:#1c242f;--ink:#e6ebf1;--mute:#93a0b1;--line:#2d3846;--pos:#4fcfb4;--neg:#f08674;--acc:#8c9bff;--acc2:#e3a94a;--sel:#26304a}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:268px 1fr;gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+aside,.main{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+aside{padding:16px;align-self:start;position:sticky;top:14px}
+@media(max-width:860px){aside{position:static}}
+h1{font-size:18px;margin:0 0 2px;font-weight:700}.sub{color:var(--mute);margin:0 0 16px;font-size:13px}
+.grp{margin:16px 0 0}.grp>b{display:block;font-size:13px;margin-bottom:6px}
+.src{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:7px;padding:7px 9px;margin-bottom:6px;cursor:pointer}
+.src[aria-pressed=true]{background:var(--sel);border-color:var(--acc)}
+.src i{width:10px;height:10px;border-radius:50%;flex:none}.src span{flex:1}.src em{font-style:normal;color:var(--mute)}
+input[type=search],input[type=number],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+label.chk{display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer}
+.note{color:var(--mute);font-size:12px;margin-top:16px;line-height:1.5}
+.main{min-width:0;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.stat{min-width:0}.stat small{display:block;color:var(--mute);font-size:12px}.stat strong{font-size:17px}
+.tabs{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.tabs button{border:0;background:none;padding:6px 14px;cursor:pointer}.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+.tw{overflow:auto;max-height:calc(100vh - 150px);min-height:300px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none;z-index:1}
+th.n,td.n{text-align:right}th[aria-sort]{color:var(--acc)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.it{white-space:normal;min-width:240px;max-width:380px}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--sel)}tbody tr.on{background:var(--sel);box-shadow:inset 3px 0 0 var(--acc)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+.warn{color:var(--acc2);font-weight:600}
+.more{display:block;margin:12px auto;padding:7px 16px;border:1px solid var(--line);background:none;border-radius:7px;cursor:pointer}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+#map{position:relative;height:calc(100vh - 170px);min-height:380px}#map canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:6px;font-size:12px;max-width:260px;display:none}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--panel);border-left:1px solid var(--line);padding:calc(18px + env(safe-area-inset-top,0px)) 18px 18px;overflow:auto;transform:translateX(100%);transition:transform .2s;z-index:5;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.drawer.open{transform:none}@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+.drawer h2{font-size:17px;margin:0 30px 4px 0}.x{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top,0px));border:0;background:none;font-size:22px;cursor:pointer}
+dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:14px 0}dt,dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}dt{color:var(--mute)}dd{text-align:right;font-weight:500}
+.btn{padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:none;cursor:pointer}
+</style></head><body>
+<div class="app">
+<aside>
+ <h1>Контракты</h1><p class="sub" id="meta"></p>
+ <div class="grp"><b>Источники (4 файла)</b><div id="srcs"></div></div>
+ <div class="grp"><b>Поиск</b><input type="search" id="q" placeholder="Предмет или продавец"></div>
+ <div class="grp"><b>Мин. чистая прибыль, млн ISK</b><input type="number" id="minnet" placeholder="например 100"><select id="minwhich" style="margin-top:6px"><option value="net_now">сейчас</option><option value="net_tomorrow">завтра</option><option value="either">сейчас или завтра</option></select></div>
+ <label class="chk"><input type="checkbox" id="acc"> Скрыть неточные оценки</label>
+ <div class="grp"><b>Данные</b><div id="status" class="note" style="margin:0 0 8px">Загружаю…</div><button class="btn" id="refresh">Обновить</button> <button class="btn" id="dirbtn" hidden>Выбрать папку</button> <button class="btn" id="filebtn">Выбрать файлы</button><input type="file" id="pick" multiple accept=".json,application/json" hidden></div>
+ <p class="note">Контракты из разных файлов объединены по ID. Чистая прибыль = оценка − цена. Строка в нескольких файлах показана один раз.</p>
+</aside>
+<div class="main">
+ <div class="top" id="top"></div>
+ <div id="v-table"><div class="tw" id="tw"></div></div>
+ <div id="v-map" hidden><div id="map"><canvas id="cv"></canvas><div class="tip" id="tip"></div></div></div>
+</div></div>
+<div class="drawer" id="dr" aria-live="polite"></div>
+<script>
+let RAW=[];const store={},texts={};let dirH=null;
+const SRC=[["auction_profit_now","Аукционы · выгодно сейчас",1,"#3446c9"],["auction_profit_tomorrow","Аукционы · выгодно завтра",2,"#7a5ad8"],["item_exchange_profit_now","Обмен предметами · сейчас",4,"#0c7a68"],["item_exchange_profit_tomorrow","Обмен предметами · завтра",8,"#c47a0a"]];
+const on=new Set([1,2,4,8]);let view="table",sort={k:"net_now",d:-1},limit=150,sel=null;
+const $=s=>document.querySelector(s);
+const nf=new Intl.NumberFormat("ru-RU");
+function isk(v){const a=Math.abs(v),s=v<0?"−":"";if(a>=1e9)return s+(a/1e9).toFixed(a>=1e10?1:2)+" млрд";if(a>=1e6)return s+(a/1e6).toFixed(a>=1e8?0:1)+" млн";if(a>=1e3)return s+(a/1e3).toFixed(0)+" тыс";return s+Math.round(a)}
+const cls=v=>v>0?"pos":v<0?"neg":"";
+const day=d=>d.slice(0,10);
+function drawSrcs(){$("#meta").textContent=nf.format(RAW.length)+" уникальных контрактов";
+$("#srcs").innerHTML=SRC.map(([f,t,b,c])=>`<button class="src" aria-pressed="${on.has(b)}" data-b="${b}"><i style="background:${c}"></i><span>${t}<br><small style="color:var(--mute)">${f}.json</small></span><em>${store[f]?RAW.filter(r=>r.m&b).length:"нет файла"}</em></button>`).join("")}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("#srcs").onclick=e=>{const b=e.target.closest(".src");if(!b)return;const k=+b.dataset.b;on.has(k)?on.delete(k):on.add(k);b.setAttribute("aria-pressed",on.has(k));limit=150;render()};
+["q","minnet","minwhich","acc"].forEach(i=>$("#"+i).addEventListener("input",()=>{limit=150;render()}));
+let mask=()=>[...on].reduce((a,b)=>a|b,0);
+function rows(){const m=mask(),q=$("#q").value.trim().toLowerCase(),mn=$("#minnet").value===""?null:+$("#minnet").value*1e6,w=$("#minwhich").value,ac=$("#acc").checked;
+ let r=RAW.filter(x=>(x.m&m)&&(!ac||!x.bad)&&(!q||(x.item+" "+x.who).toLowerCase().includes(q))&&(mn===null||(w==="either"?Math.max(x.net_now,x.net_tomorrow)>=mn:x[w]>=mn)));
+ const k=sort.k;r.sort((a,b)=>{const x=a[k],y=b[k];return(typeof x==="string"?x.localeCompare(y):x-y)*sort.d});return r}
+function renderTop(r){const n=r.length,sn=r.filter(x=>x.net_now>0).length,st=r.filter(x=>x.net_tomorrow>0).length,bn=r.reduce((a,x)=>Math.max(a,x.net_now),-Infinity),bt=r.reduce((a,x)=>Math.max(a,x.net_tomorrow),-Infinity);
+ $("#top").innerHTML=`<div class="stat"><small>Показано</small><strong>${nf.format(n)}</strong></div><div class="stat"><small>С плюсом сейчас</small><strong>${nf.format(sn)}</strong></div><div class="stat"><small>С плюсом завтра</small><strong>${nf.format(st)}</strong></div><div class="stat"><small>Лучшая чистая сейчас</small><strong class="pos">${n?isk(bn):"—"}</strong></div><div class="stat"><small>Лучшая чистая завтра</small><strong class="pos">${n?isk(bt):"—"}</strong></div>
+ <div class="tabs" role="tablist"><button role="tab" aria-selected="${view=="table"}" data-v="table">Таблица</button><button role="tab" aria-selected="${view=="map"}" data-v="map">Сейчас vs завтра</button></div>`;
+ $("#top").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()})}
+const COLS=[["item","Предмет"],["who","Продавец"],["type","Тип"],["price","Цена",1],["net_now","Чистая сейчас",1],["net_tomorrow","Чистая завтра",1],["date","Выставлен"]];
+function table(r){if(!RAW.length){$("#tw").innerHTML=`<div class="empty"><b>Данные не загружены</b><br><br>Положите 4 JSON-файла рядом с этой страницей и откройте её через локальный сервер:<br><code>python -m http.server</code> в этой папке, затем <code>http://localhost:8000/contracts_viewer.html</code>.<br><br>Или нажмите «Выбрать папку» / «Выбрать файлы» слева, либо перетащите файлы в окно.</div>`;return}
+ if(!r.length){$("#tw").innerHTML='<div class="empty">Ничего не найдено. Включите больше источников или снимите фильтры.</div>';return}
+ const sh=r.slice(0,limit);
+ $("#tw").innerHTML=`<table><thead><tr>${COLS.map(([k,t,n])=>`<th class="${n?"n":""}" data-k="${k}" ${sort.k==k?`aria-sort="${sort.d>0?"ascending":"descending"}"`:""}>${t}${sort.k==k?(sort.d>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody>${sh.map(x=>`<tr data-i="${x.id}" class="${sel&&sel.id==x.id?"on":""}"><td class="it">${esc(x.item)}${x.bad?' <span class="warn" title="Оценка помечена как неточная">неточно</span>':""}</td><td>${esc(x.who)}</td><td><span class="tag">${x.type=="auction"?"Аукцион":"Обмен"}</span></td><td class="n">${isk(x.price)}</td><td class="n ${cls(x.net_now)}">${isk(x.net_now)}</td><td class="n ${cls(x.net_tomorrow)}">${isk(x.net_tomorrow)}</td><td>${day(x.date)}</td></tr>`).join("")}</tbody></table>${r.length>limit?`<button class="more" id="more">Показать ещё ${Math.min(150,r.length-limit)} из ${nf.format(r.length-limit)}</button>`:""}`;
+ $("#tw").querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sort=sort.k==k?{k,d:-sort.d}:{k,d:typeof r[0][k]==="string"?1:-1};render()});
+ $("#tw").querySelectorAll("tbody tr").forEach(tr=>tr.onclick=()=>openItem(RAW.find(x=>x.id==tr.dataset.i)));
+ const mo=$("#more");if(mo)mo.onclick=()=>{limit+=150;render()}}
+function openItem(x){sel=x;const d=$("#dr"),g=(a,b,c)=>`<dt>${a}</dt><dd class="${c||""}">${b}</dd>`;
+ d.innerHTML=`<button class="x" aria-label="Закрыть">×</button><h2>${esc(x.item)}</h2><span class="tag">${x.type=="auction"?"Аукцион":"Обмен предметами"}</span><dl>${g("Продавец",x.who)}${g("Выставлен",day(x.date))}${g(x.type=="auction"?"Текущая ставка":"Цена",nf.format(x.price)+" ISK")}${x.start?g("Стартовая цена",nf.format(x.start)+" ISK"):""}${x.req?g("Запрошенные предметы",nf.format(x.req)+" ISK"):""}${g("Оценка сейчас",nf.format(Math.round(x.profit_now))+" ISK")}${g("Оценка завтра",nf.format(Math.round(x.profit_tomorrow))+" ISK")}${g("Чистая сейчас",nf.format(Math.round(x.net_now))+" ISK",cls(x.net_now))}${g("Чистая завтра",nf.format(Math.round(x.net_tomorrow))+" ISK",cls(x.net_tomorrow))}${g("Неточная оценка",x.bad?"да":"нет")}${g("Есть в файлах",SRC.filter(s=>x.m&s[2]).map(s=>s[1]).join("<br>"))}</dl><button class="btn" id="cp">Скопировать ID ${x.id}</button>`;
+ d.classList.add("open");d.querySelector(".x").onclick=close;$("#cp").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(String(x.id)).then(()=>e.target.textContent="ID скопирован").catch(()=>{})};
+ $("#tw").querySelectorAll("tbody tr").forEach(t=>t.classList.toggle("on",t.dataset.i==x.id))}
+function close(){$("#dr").classList.remove("open");sel=null;$("#tw").querySelectorAll("tr.on").forEach(t=>t.classList.remove("on"))}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+const sl=v=>Math.sign(v)*Math.log10(1+Math.abs(v)/1e6);let pts=[];
+function map(r){const c=$("#cv"),dpr=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;const g=c.getContext("2d");g.scale(dpr,dpr);
+ const cs=getComputedStyle(document.documentElement),line=cs.getPropertyValue("--line"),mute=cs.getPropertyValue("--mute"),pos=cs.getPropertyValue("--pos"),acc=cs.getPropertyValue("--acc2"),ink=cs.getPropertyValue("--ink");
+ const P={l:56,r:16,t:16,b:44},xs=r.map(x=>sl(x.net_now)),ys=r.map(x=>sl(x.net_tomorrow));
+ const xm=Math.max(1,...xs.map(Math.abs))*1.05,ym=Math.max(1,...ys.map(Math.abs))*1.05;
+ const X=v=>P.l+(v+xm)/(2*xm)*(W-P.l-P.r),Y=v=>H-P.b-(v+ym)/(2*ym)*(H-P.t-P.b);
+ g.font="12px Instrument Sans,sans-serif";g.strokeStyle=line;g.fillStyle=mute;g.lineWidth=1;
+ g.fillStyle=pos;g.globalAlpha=.07;g.fillRect(X(0),P.t,W-P.r-X(0),Y(0)-P.t);g.globalAlpha=1;
+ g.strokeStyle=mute;g.beginPath();g.moveTo(X(0),P.t);g.lineTo(X(0),H-P.b);g.moveTo(P.l,Y(0));g.lineTo(W-P.r,Y(0));g.stroke();
+ g.fillStyle=mute;g.textAlign="center";g.fillText("Чистая прибыль сейчас →",(W+P.l)/2,H-10);g.save();g.translate(14,(H-P.b)/2);g.rotate(-Math.PI/2);g.fillText("Чистая прибыль завтра →",0,0);g.restore();
+ [-1e10,-1e9,-1e8,0,1e8,1e9,1e10].forEach(v=>{if(Math.abs(sl(v))>xm)return;g.textAlign="center";g.fillText(v?isk(v):"0",X(sl(v)),H-P.b+16);g.textAlign="right";if(Math.abs(sl(v))<=ym)g.fillText(v?isk(v):"0",P.l-6,Y(sl(v))+4)});
+ g.fillStyle=pos;g.textAlign="right";g.fillText("плюс и сейчас, и завтра",W-P.r-6,P.t+14);
+ pts=r.map((x,i)=>({x:X(xs[i]),y:Y(ys[i]),r:x}));
+ pts.forEach(p=>{g.beginPath();g.arc(p.x,p.y,3.2,0,7);g.globalAlpha=.65;g.fillStyle=p.r.type=="auction"?acc:cs.getPropertyValue("--acc");g.fill();g.globalAlpha=1;if(sel&&sel.id==p.r.id){g.lineWidth=2;g.strokeStyle=ink;g.stroke()}});
+ g.textAlign="left";g.fillStyle=acc;g.fillText("● аукцион",P.l+8,P.t+14);g.fillStyle=cs.getPropertyValue("--acc");g.fillText("● обмен предметами",P.l+80,P.t+14)}
+function near(e){const b=$("#cv").getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,bd=100;pts.forEach(p=>{const d=(p.x-mx)**2+(p.y-my)**2;if(d<bd){bd=d;best=p}});return best}
+$("#cv").onmousemove=e=>{const p=near(e),t=$("#tip");if(!p){t.style.display="none";return}t.style.display="block";t.style.left=Math.min(p.x+12,$("#map").clientWidth-270)+"px";t.style.top=p.y+12+"px";t.innerHTML=`<b>${esc(p.r.item)}</b><br>сейчас ${isk(p.r.net_now)} · завтра ${isk(p.r.net_tomorrow)}`};
+$("#cv").onmouseleave=()=>$("#tip").style.display="none";
+$("#cv").onclick=e=>{const p=near(e);if(p){openItem(p.r);render()}};
+function render(){const r=rows();renderTop(r);$("#v-table").hidden=view!="table";$("#v-map").hidden=view!="map";view=="table"?table(r):map(r)}
+addEventListener("resize",()=>view=="map"&&render());render();
+const hm=()=>new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+const status=s=>$("#status").textContent=s;
+function put(f,text){if(texts[f]===text)return 0;const j=JSON.parse(text);if(!Array.isArray(j))throw 0;texts[f]=text;store[f]=j;return 1}
+function merge(){const M=new Map();SRC.forEach(([f,,bit])=>(store[f]||[]).forEach(r=>{let o=M.get(r.contract_id);if(!o){o={id:r.contract_id,type:r.type,who:r.issuer_name,price:r.price,req:r.requested_cost,profit_now:r.profit_now,profit_tomorrow:r.profit_tomorrow,net_now:r.net_now,net_tomorrow:r.net_tomorrow,date:r.date_issued,item:r.first_item||"—",bad:!!r.is_inaccurate,start:r.start_price,m:0};M.set(r.contract_id,o)}o.m|=bit}));
+ RAW=[...M.values()];close();limit=150;drawSrcs();render()}
+async function fetchAll(){let ok=0,ch=0;await Promise.all(SRC.map(async([f])=>{try{const r=await fetch(f+".json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;ch+=put(f,await r.text());ok++}catch(e){}}));return[ok,ch]}
+async function readDir(){let ok=0,ch=0;for(const[f]of SRC){try{const fh=await dirH.getFileHandle(f+".json");ch+=put(f,await(await fh.getFile()).text());ok++}catch(e){}}return[ok,ch]}
+async function load(gesture){let ok=0,ch=0,src="";
+ if(dirH){try{let p=await dirH.queryPermission({mode:"read"});if(p!=="granted"&&gesture)p=await dirH.requestPermission({mode:"read"});if(p==="granted"){[ok,ch]=await readDir();src="папка «"+dirH.name+"»"}}catch(e){}}
+ if(!ok){[ok,ch]=await fetchAll();src="рядом со страницей"}
+ if(ch||!RAW.length)merge();
+ status(ok?`Обновлено в ${hm()} · ${src} · файлов: ${ok} из 4`:Object.keys(store).length?"Файлы рядом не найдены, показаны ранее загруженные.":"Файлы рядом со страницей не найдены.")}
+async function pickFiles(files){let n=0;for(const fl of files){const s=SRC.find(s=>fl.name.toLowerCase().startsWith(s[0]));if(!s)continue;try{put(s[0],await fl.text());n++}catch(e){}}
+ merge();status(n?`Загружено вручную в ${hm()} · файлов: ${n}. Для автообновления используйте папку или локальный сервер.`:"Не распознал файлы. Имена должны начинаться с auction_profit_now, auction_profit_tomorrow, item_exchange_profit_now или item_exchange_profit_tomorrow.")}
+const idb=(m,v)=>new Promise((res,rej)=>{const o=indexedDB.open("cv",1);o.onupgradeneeded=()=>o.result.createObjectStore("s");o.onerror=()=>rej();o.onsuccess=()=>{const s=o.result.transaction("s",m=="get"?"readonly":"readwrite").objectStore("s"),q=m=="get"?s.get("dir"):s.put(v,"dir");q.onsuccess=()=>res(q.result);q.onerror=()=>rej()}});
+$("#refresh").onclick=()=>load(true);
+$("#filebtn").onclick=()=>$("#pick").click();$("#pick").onchange=e=>pickFiles(e.target.files);
+if(window.showDirectoryPicker){$("#dirbtn").hidden=false;$("#dirbtn").onclick=async()=>{try{dirH=await showDirectoryPicker({mode:"read"});try{await idb("put",dirH)}catch(e){}await load(true)}catch(e){}}}
+addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>{e.preventDefault();pickFiles(e.dataTransfer.files)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load(false)});
+(async()=>{try{dirH=await idb("get")||null}catch(e){}await load(false)})();
+</script></body></html>

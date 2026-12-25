@@ -1,0 +1,12 @@
+{
+  "production": {
+    "System Cost Index": 17.9,
+    "Facility Tax": 0.25,
+    "Alpha Clone Penalty": 0.25,
+    "SCC Surcharge": 4.0
+  },
+  "sell": {
+    "Sell Tax": 7.5,
+    "Broker's Fee": 2.5
+  }
+}

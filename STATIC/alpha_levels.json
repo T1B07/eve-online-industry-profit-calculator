@@ -1,0 +1,292 @@
+[
+  {
+    "id": 3380,
+    "name": "Industry",
+    "alpha_level": 5
+  },
+  {
+    "id": 3388,
+    "name": "Advanced Industry",
+    "alpha_level": 0
+  },
+  {
+    "id": 3395,
+    "name": "Advanced Small Ship Construction",
+    "alpha_level": 0
+  },
+  {
+    "id": 3396,
+    "name": "Advanced Industrial Ship Construction",
+    "alpha_level": 0
+  },
+  {
+    "id": 3397,
+    "name": "Advanced Medium Ship Construction",
+    "alpha_level": 0
+  },
+  {
+    "id": 3398,
+    "name": "Advanced Large Ship Construction",
+    "alpha_level": 0
+  },
+  {
+    "id": 3400,
+    "name": "Outpost Construction",
+    "alpha_level": 0
+  },
+  {
+    "id": 3402,
+    "name": "Science",
+    "alpha_level": 4
+  },
+  {
+    "id": 3436,
+    "name": "Drones",
+    "alpha_level": 5
+  },
+  {
+    "id": 11433,
+    "name": "High Energy Physics",
+    "alpha_level": 0
+  },
+  {
+    "id": 11441,
+    "name": "Plasma Physics",
+    "alpha_level": 0
+  },
+  {
+    "id": 11442,
+    "name": "Nanite Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 11443,
+    "name": "Hydromagnetic Physics",
+    "alpha_level": 0
+  },
+  {
+    "id": 11444,
+    "name": "Amarr Starship Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 11445,
+    "name": "Minmatar Starship Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 11446,
+    "name": "Graviton Physics",
+    "alpha_level": 0
+  },
+  {
+    "id": 11447,
+    "name": "Laser Physics",
+    "alpha_level": 0
+  },
+  {
+    "id": 11448,
+    "name": "Electromagnetic Physics",
+    "alpha_level": 0
+  },
+  {
+    "id": 11449,
+    "name": "Rocket Science",
+    "alpha_level": 0
+  },
+  {
+    "id": 11450,
+    "name": "Gallente Starship Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 11451,
+    "name": "Nuclear Physics",
+    "alpha_level": 0
+  },
+  {
+    "id": 11452,
+    "name": "Mechanical Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 11453,
+    "name": "Electronic Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 11454,
+    "name": "Caldari Starship Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 11455,
+    "name": "Quantum Physics",
+    "alpha_level": 0
+  },
+  {
+    "id": 11529,
+    "name": "Molecular Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 12189,
+    "name": "Mercoxit Ore Processing",
+    "alpha_level": 0
+  },
+  {
+    "id": 18025,
+    "name": "Ice Processing",
+    "alpha_level": 0
+  },
+  {
+    "id": 20433,
+    "name": "Talocan Technology",
+    "alpha_level": 0
+  },
+  {
+    "id": 21789,
+    "name": "Sleeper Technology",
+    "alpha_level": 0
+  },
+  {
+    "id": 21790,
+    "name": "Caldari Encryption Methods",
+    "alpha_level": 0
+  },
+  {
+    "id": 21791,
+    "name": "Minmatar Encryption Methods",
+    "alpha_level": 0
+  },
+  {
+    "id": 22242,
+    "name": "Capital Ship Construction",
+    "alpha_level": 0
+  },
+  {
+    "id": 23087,
+    "name": "Amarr Encryption Methods",
+    "alpha_level": 0
+  },
+  {
+    "id": 23121,
+    "name": "Gallente Encryption Methods",
+    "alpha_level": 0
+  },
+  {
+    "id": 23123,
+    "name": "Takmahl Technology",
+    "alpha_level": 0
+  },
+  {
+    "id": 23124,
+    "name": "Yan Jung Technology",
+    "alpha_level": 0
+  },
+  {
+    "id": 25538,
+    "name": "Neurotoxin Control",
+    "alpha_level": 0
+  },
+  {
+    "id": 25544,
+    "name": "Gas Cloud Harvesting",
+    "alpha_level": 3
+  },
+  {
+    "id": 26224,
+    "name": "Drug Manufacturing",
+    "alpha_level": 0
+  },
+  {
+    "id": 26252,
+    "name": "Jury Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 26253,
+    "name": "Armor Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 26254,
+    "name": "Astronautics Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 26255,
+    "name": "Drones Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 26256,
+    "name": "Electronic Superiority Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 26257,
+    "name": "Projectile Weapon Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 26258,
+    "name": "Energy Weapon Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 26259,
+    "name": "Hybrid Weapon Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 26260,
+    "name": "Launcher Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 26261,
+    "name": "Shield Rigging",
+    "alpha_level": 3
+  },
+  {
+    "id": 30324,
+    "name": "Defensive Subsystem Technology",
+    "alpha_level": 0
+  },
+  {
+    "id": 30325,
+    "name": "Core Subsystem Technology",
+    "alpha_level": 0
+  },
+  {
+    "id": 30327,
+    "name": "Offensive Subsystem Technology",
+    "alpha_level": 0
+  },
+  {
+    "id": 30788,
+    "name": "Propulsion Subsystem Technology",
+    "alpha_level": 0
+  },
+  {
+    "id": 52307,
+    "name": "Triglavian Quantum Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 77725,
+    "name": "Advanced Capital Ship Construction",
+    "alpha_level": 0
+  },
+  {
+    "id": 81050,
+    "name": "Upwell Starship Engineering",
+    "alpha_level": 0
+  },
+  {
+    "id": 81896,
+    "name": "Mutagenic Stabilization",
+    "alpha_level": 0
+  }
+]
